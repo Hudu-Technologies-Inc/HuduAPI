@@ -25,10 +25,11 @@ function Get-HuduArticles {
     Get articles Updated Before Y datetime
 
     .PARAMETER EnableSharing
-    Filter by share status. $true returns only publicly shared articles. Omit to return
-    articles regardless of share status. $false is sent through to the API unchanged, but
-    Hudu stores enable_sharing as null rather than false on articles that are not shared,
-    so $false currently matches nothing.
+    Filter by share status (Hudu 2.1.5.17+). $true returns only publicly shared articles.
+    Omit to return articles regardless of share status. On instances below 2.1.5.17 the
+    filter is skipped with a warning rather than sent. $false is passed through unchanged,
+    but Hudu stores enable_sharing as null rather than false on articles that are not
+    shared, so $false currently matches nothing.
 
     .EXAMPLE
     Get-HuduArticles -Name 'Article name'
@@ -57,7 +58,15 @@ function Get-HuduArticles {
         if ($CompanyId) { $Params.company_id = $CompanyId }
         if ($Name) { $Params.name = $Name }
         if ($Slug) { $Params.slug = $Slug }
-        if ($PSBoundParameters.ContainsKey('EnableSharing')) { $Params.enable_sharing = $EnableSharing.ToString().ToLower() }
+        if ($PSBoundParameters.ContainsKey('EnableSharing')) {
+            # Resolved only when the filter is used, so the default path makes no extra call.
+            [version]$script:Version = $script:Version ?? [version](((Get-HuduAppInfo).version) ?? '0.0.0')
+            if ($script:Version -ge [version]'2.1.5.17') {
+                $Params.enable_sharing = $EnableSharing.ToString().ToLower()
+            } else {
+                Write-Warning "Get-HuduArticles: -EnableSharing requires Hudu 2.1.5.17 or above; this instance reports $script:Version. Filter ignored."
+            }
+        }
         $updatedRange = Convert-ToHuduDateRange -Start $UpdatedAfter -End $UpdatedBefore
         if ($updatedRange -ne ',' -and -$null -ne $updatedRange) {
             $Params.updated_at = $updatedRange

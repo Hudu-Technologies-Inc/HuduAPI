@@ -123,13 +123,14 @@ Accept wildcard characters: False
 ```
 
 ### -EnableSharing
-Filter by share status.
+Filter by share status (Hudu 2.1.5.17+).
 $true returns only publicly shared articles.
-Omit to return
-articles regardless of share status.
-$false is sent through to the API unchanged, but
-Hudu stores enable_sharing as null rather than false on articles that are not shared,
-so $false currently matches nothing.
+Omit to return articles regardless of share status.
+On instances below 2.1.5.17 the
+filter is skipped with a warning rather than sent.
+$false is passed through unchanged,
+but Hudu stores enable_sharing as null rather than false on articles that are not
+shared, so $false currently matches nothing.
 
 ```yaml
 Type: Boolean
