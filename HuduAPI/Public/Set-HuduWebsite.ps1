@@ -6,6 +6,9 @@ function Set-HuduWebsite {
     .DESCRIPTION
     Uses Hudu API to update a website or domain. Set-HuduDomain is an alias for this command.
     Only supplied fields are sent. Omitted fields retain their existing values, including TrackingMode.
+    TrackingMode, DisableUptime, manual SSL/WHOIS details, and alert muting require Hudu V2.51.0 or later.
+    On earlier versions, these options are omitted and the request uses the remaining fields.
+    If no fields remain to update, the command returns without making a request.
 
     .PARAMETER Id
     Id of requested website
@@ -44,31 +47,31 @@ function Set-HuduWebsite {
     Url identifier
 
     .PARAMETER TrackingMode
-    Track this record as a website or domain. Omitted unless supplied.
+    Track this record as a website or domain. Omitted unless supplied. Sent only on Hudu V2.51.0 or later.
 
     .PARAMETER DisableUptime
-    When true, uptime monitoring is disabled. Omitted unless supplied.
+    When true, uptime monitoring is disabled. Omitted unless supplied. Sent only on Hudu V2.51.0 or later.
 
     .PARAMETER ManualSSL
-    When true, use manually supplied SSL certificate details. Omitted unless supplied.
+    When true, use manually supplied SSL certificate details. Omitted unless supplied. Sent only on Hudu V2.51.0 or later.
 
     .PARAMETER SSLCertificate
-    Manually supplied SSL certificate text. Omitted unless supplied.
+    Manually supplied SSL certificate text. Omitted unless supplied. Sent only on Hudu V2.51.0 or later.
 
     .PARAMETER ManualWhois
-    When true, use manually supplied WHOIS details. Omitted unless supplied.
+    When true, use manually supplied WHOIS details. Omitted unless supplied. Sent only on Hudu V2.51.0 or later.
 
     .PARAMETER ManualDomainExpires
-    Manual domain expiration date in yyyy-MM-dd format. Omitted unless supplied.
+    Manual domain expiration date in yyyy-MM-dd format. Omitted unless supplied. Sent only on Hudu V2.51.0 or later.
 
     .PARAMETER ManualRegistrar
-    Manually supplied domain registrar. Omitted unless supplied.
+    Manually supplied domain registrar. Omitted unless supplied. Sent only on Hudu V2.51.0 or later.
 
     .PARAMETER MuteDownAlerts
-    When true, down alerts are muted. Omitted unless supplied.
+    When true, down alerts are muted. Omitted unless supplied. Sent only on Hudu V2.51.0 or later.
 
     .PARAMETER MuteExpirationAlerts
-    When true, expiration alerts are muted. Omitted unless supplied.
+    When true, expiration alerts are muted. Omitted unless supplied. Sent only on Hudu V2.51.0 or later.
 
     .PARAMETER Archived
     Whether the record is archived. Omitted unless supplied.
@@ -161,16 +164,18 @@ function Set-HuduWebsite {
         EnableDKIM           = 'enable_dkim_tracking'
         EnableSPF            = 'enable_spf_tracking'
         Slug                 = 'slug'
-        TrackingMode         = 'tracking_mode'
-        DisableUptime        = 'disable_uptime'
-        ManualSSL            = 'manual_ssl'
-        SSLCertificate       = 'ssl_certificate'
-        ManualWhois          = 'manual_whois'
-        ManualDomainExpires  = 'manual_domain_expires'
-        ManualRegistrar      = 'manual_registrar'
-        MuteDownAlerts       = 'mute_down_alerts'
-        MuteExpirationAlerts = 'mute_expiration_alerts'
         Archived             = 'archived'
+    }
+    if ($script:Version -ge [version]'V2.51.0') {
+        $Fields['TrackingMode'] = 'tracking_mode'
+        $Fields['DisableUptime'] = 'disable_uptime'
+        $Fields['ManualSSL'] = 'manual_ssl'
+        $Fields['SSLCertificate'] = 'ssl_certificate'
+        $Fields['ManualWhois'] = 'manual_whois'
+        $Fields['ManualDomainExpires'] = 'manual_domain_expires'
+        $Fields['ManualRegistrar'] = 'manual_registrar'
+        $Fields['MuteDownAlerts'] = 'mute_down_alerts'
+        $Fields['MuteExpirationAlerts'] = 'mute_expiration_alerts'
     }
     foreach ($ParameterName in $Fields.Keys) {
         if ($PSBoundParameters.ContainsKey($ParameterName)) {
@@ -180,7 +185,7 @@ function Set-HuduWebsite {
         }
     }
     if ($Website.website.Count -eq 0) {
-        throw 'Specify at least one website or domain property to update.'
+        return
     }
 
     $JSON = $Website | ConvertTo-Json -Depth 10

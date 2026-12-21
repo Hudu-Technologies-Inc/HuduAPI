@@ -27,6 +27,9 @@ Uses Hudu API to update a website or domain.
 Set-HuduDomain is an alias for this command.
 Only supplied fields are sent.
 Omitted fields retain their existing values, including TrackingMode.
+TrackingMode, DisableUptime, manual SSL/WHOIS details, and alert muting require Hudu V2.51.0 or later.
+On earlier versions, these options are omitted and the request uses the remaining fields.
+If no fields remain to update, the command returns without making a request.
 
 ## EXAMPLES
 
@@ -226,6 +229,7 @@ Accept wildcard characters: False
 ### -TrackingMode
 Track this record as a website or domain.
 Omitted unless supplied.
+Sent only on Hudu V2.51.0 or later.
 
 ```yaml
 Type: String
@@ -242,6 +246,7 @@ Accept wildcard characters: False
 ### -DisableUptime
 When true, uptime monitoring is disabled.
 Omitted unless supplied.
+Sent only on Hudu V2.51.0 or later.
 
 ```yaml
 Type: Boolean
@@ -258,6 +263,7 @@ Accept wildcard characters: False
 ### -ManualSSL
 When true, use manually supplied SSL certificate details.
 Omitted unless supplied.
+Sent only on Hudu V2.51.0 or later.
 
 ```yaml
 Type: Boolean
@@ -274,6 +280,7 @@ Accept wildcard characters: False
 ### -SSLCertificate
 Manually supplied SSL certificate text.
 Omitted unless supplied.
+Sent only on Hudu V2.51.0 or later.
 
 ```yaml
 Type: String
@@ -290,6 +297,7 @@ Accept wildcard characters: False
 ### -ManualWhois
 When true, use manually supplied WHOIS details.
 Omitted unless supplied.
+Sent only on Hudu V2.51.0 or later.
 
 ```yaml
 Type: Boolean
@@ -306,6 +314,7 @@ Accept wildcard characters: False
 ### -ManualDomainExpires
 Manual domain expiration date in yyyy-MM-dd format.
 Omitted unless supplied.
+Sent only on Hudu V2.51.0 or later.
 
 ```yaml
 Type: String
@@ -322,6 +331,7 @@ Accept wildcard characters: False
 ### -ManualRegistrar
 Manually supplied domain registrar.
 Omitted unless supplied.
+Sent only on Hudu V2.51.0 or later.
 
 ```yaml
 Type: String
@@ -338,6 +348,7 @@ Accept wildcard characters: False
 ### -MuteDownAlerts
 When true, down alerts are muted.
 Omitted unless supplied.
+Sent only on Hudu V2.51.0 or later.
 
 ```yaml
 Type: Boolean
@@ -354,6 +365,7 @@ Accept wildcard characters: False
 ### -MuteExpirationAlerts
 When true, expiration alerts are muted.
 Omitted unless supplied.
+Sent only on Hudu V2.51.0 or later.
 
 ```yaml
 Type: Boolean

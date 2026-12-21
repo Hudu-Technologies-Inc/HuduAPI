@@ -131,7 +131,7 @@ Accept wildcard characters: False
 
 ### -TrackingMode
 Filter the collection by website or domain.
-Omit to return both.
+Sent only on Hudu V2.51.0 or later; omitted on earlier versions.
 
 ```yaml
 Type: String

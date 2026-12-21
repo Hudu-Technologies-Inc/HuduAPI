@@ -317,6 +317,10 @@ The aliases do not choose a tracking mode. `TrackingMode` accepts `website` or `
 
 Updates send only supplied properties, without fetching or resending the current record. Existing parameter names, string boolean inputs, and positional arguments remain supported. See [Get-HuduWebsites](Docs/Get-HuduWebsites.md), [New-HuduWebsite](Docs/New-HuduWebsite.md), and [Set-HuduWebsite](Docs/Set-HuduWebsite.md) for parameter help.
 
+`TrackingMode` (including the GET filter), `DisableUptime`, the manual SSL/WHOIS options, and the alert-muting options are sent only on **Hudu V2.51.0 or later**. On older versions, supplied options from this group are omitted and the request proceeds with the remaining fields. If no update fields remain, `Set-HuduWebsite` / `Set-HuduDomain` returns without making a request. Existing website operations and archive support remain available.
+
+Set `New-HuduAPIKey` and `New-HuduBaseURL` in either order. Once both are available, the module fetches and caches the Hudu version as a `[version]` object in `$script:Version`, which the website commands use for this check. Setting either connection setting again refreshes the cached version.
+
 ## Password sharing links
 
 Use [New-HuduPasswordShare](Docs/New-HuduPasswordShare.md) to create a public sharing link with a required expiry in seconds. The returned object includes the full public URL.

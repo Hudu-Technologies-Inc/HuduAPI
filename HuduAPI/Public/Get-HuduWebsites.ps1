@@ -26,7 +26,7 @@ function Get-HuduWebsites {
     Get Websites Refreshed or Monitored Before Y datetime
 
     .PARAMETER TrackingMode
-    Filter the collection by website or domain. Omit to return both.
+    Filter the collection by website or domain. Sent only on Hudu V2.51.0 or later; omitted on earlier versions.
 
 	.EXAMPLE
 	Get-HuduWebsites -Search 'domain.com'
@@ -59,7 +59,9 @@ function Get-HuduWebsites {
         if ($Name) { $Params.name = $Name }
         if ($Slug) { $Params.slug = $Slug }
         if ($Search) { $Params.search = $Search }
-        if ($PSBoundParameters.ContainsKey('TrackingMode')) { $Params.tracking_mode = $TrackingMode.ToLowerInvariant() }
+        if ($script:Version -ge [version]'V2.51.0' -and $PSBoundParameters.ContainsKey('TrackingMode')) {
+            $Params.tracking_mode = $TrackingMode.ToLowerInvariant()
+        }
         $updatedRange = Convert-ToHuduDateRange -Start $UpdatedAfter -End $UpdatedBefore
         if ($null -ne $updatedRange -and $updatedRange -ne ',') {
             $Params.updated_at = $updatedRange
