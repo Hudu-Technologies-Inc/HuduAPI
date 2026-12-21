@@ -36,6 +36,33 @@ Describe 'Website and domain option version requirements' {
         }
     }
 
+    It '<Command> sends identical legacy requests below, at, and above 2.51.0 when new options are omitted' -ForEach @(
+        @{ Command = 'Get-HuduWebsites'; Arguments = @{ Name = 'example.com'; Search = 'example' } }
+        @{ Command = 'Get-HuduDomains'; Arguments = @{ Name = 'example.com'; Search = 'example' } }
+        @{ Command = 'New-HuduWebsite'; Arguments = @{ Name = 'example.com'; CompanyId = 1; Notes = 'Legacy website'; Paused = 'false'; EnableDMARC = 'true' } }
+        @{ Command = 'New-HuduDomain'; Arguments = @{ Name = 'example.com'; CompanyId = 1; Notes = 'Legacy website'; Paused = 'false'; EnableDMARC = 'true' } }
+        @{ Command = 'Set-HuduWebsite'; Arguments = @{ Id = 42; Notes = 'Legacy website'; Paused = 'false'; EnableDMARC = 'true' } }
+        @{ Command = 'Set-HuduDomain'; Arguments = @{ Id = 42; Notes = 'Legacy website'; Paused = 'false'; EnableDMARC = 'true' } }
+    ) {
+        $RequestSnapshots = @(foreach ($ServerVersion in @('2.50.9', '2.51.0', '2.51.1')) {
+            & (Get-Module HuduAPI) { param($Value) $script:Version = [version]$Value } $ServerVersion
+            $Request = & $Command @Arguments
+            if ($Request.Params) {
+                $SortedParams = [ordered]@{}
+                foreach ($Key in ($Request.Params.Keys | Sort-Object)) {
+                    $SortedParams[$Key] = $Request.Params[$Key]
+                }
+                $Request.Params = $SortedParams
+            }
+            $Request | ConvertTo-Json -Depth 10 -Compress
+        })
+
+        $RequestSnapshots.Count | Should -Be 3
+        $RequestSnapshots[1] | Should -BeExactly $RequestSnapshots[0]
+        $RequestSnapshots[2] | Should -BeExactly $RequestSnapshots[0]
+        Should -Invoke Invoke-HuduRequest -ModuleName HuduAPI -Times 3 -Exactly
+    }
+
     Context '<Command> create/update options' -ForEach @(
         @{ Command = 'New-HuduWebsite'; RequiredArguments = @{ Name = 'example.com'; CompanyId = 1 }; RequiredCount = 2; Method = 'POST'; Resource = '/api/v1/websites' }
         @{ Command = 'Set-HuduWebsite'; RequiredArguments = @{ Id = 42 }; RequiredCount = 0; Method = 'PUT'; Resource = '/api/v1/websites/42' }
@@ -61,7 +88,7 @@ Describe 'Website and domain option version requirements' {
         }
 
         It 'allows the new options on Hudu <ServerVersion> using numeric version comparisons' -ForEach @(
-            @{ ServerVersion = 'V2.51.0' }
+            @{ ServerVersion = '2.51.0' }
             @{ ServerVersion = '2.100.0' }
         ) {
             & (Get-Module HuduAPI) { param($Value) $script:Version = [version]$Value } $ServerVersion
@@ -149,7 +176,7 @@ Describe 'Website and domain option version requirements' {
 
 Describe 'Website and domain request contracts' {
     BeforeEach {
-        & (Get-Module HuduAPI) { $script:Version = [version]'V2.51.0' }
+        & (Get-Module HuduAPI) { $script:Version = [version]'2.51.0' }
         Mock Invoke-HuduRequest -ModuleName HuduAPI {
             param($Method, $Resource, $Params, $Body)
             [pscustomobject]@{

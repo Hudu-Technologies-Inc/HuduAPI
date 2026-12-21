@@ -13,7 +13,7 @@ Describe 'Connection setup caches script:Version' {
             Remove-Variable -Name Int_HuduAPIKey, Int_HuduBaseURL, Version -Scope Script -Force -ErrorAction SilentlyContinue
         }
         Mock Invoke-HuduRequest -ModuleName HuduAPI {
-            [pscustomobject]@{ version = 'V2.51.0'; date = '2026-12-21' }
+            [pscustomobject]@{ version = '2.51.0'; date = '2026-12-21' }
         }
     }
 
@@ -24,7 +24,7 @@ Describe 'Connection setup caches script:Version' {
         New-HuduBaseURL -BaseURL 'https://hudu.example'
         $CachedVersion = & (Get-Module HuduAPI) { $script:Version }
         $CachedVersion | Should -BeOfType ([version])
-        $CachedVersion | Should -Be ([version]'V2.51.0')
+        $CachedVersion | Should -Be ([version]'2.51.0')
         Should -Invoke Invoke-HuduRequest -ModuleName HuduAPI -Times 1 -Exactly -ParameterFilter {
             $Resource -eq '/api/v1/api_info'
         }
@@ -37,7 +37,7 @@ Describe 'Connection setup caches script:Version' {
         New-HuduAPIKey -ApiKey 'synthetic-key'
         $CachedVersion = & (Get-Module HuduAPI) { $script:Version }
         $CachedVersion | Should -BeOfType ([version])
-        $CachedVersion | Should -Be ([version]'V2.51.0')
+        $CachedVersion | Should -Be ([version]'2.51.0')
         Should -Invoke Invoke-HuduRequest -ModuleName HuduAPI -Times 1 -Exactly -ParameterFilter {
             $Resource -eq '/api/v1/api_info'
         }

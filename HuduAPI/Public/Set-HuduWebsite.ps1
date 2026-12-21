@@ -166,7 +166,7 @@ function Set-HuduWebsite {
         Slug                 = 'slug'
         Archived             = 'archived'
     }
-    if ($script:Version -ge [version]'V2.51.0') {
+    if ($script:Version -ge [version]'2.51.0') {
         $Fields['TrackingMode'] = 'tracking_mode'
         $Fields['DisableUptime'] = 'disable_uptime'
         $Fields['ManualSSL'] = 'manual_ssl'

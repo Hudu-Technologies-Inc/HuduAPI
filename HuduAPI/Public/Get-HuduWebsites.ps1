@@ -59,7 +59,7 @@ function Get-HuduWebsites {
         if ($Name) { $Params.name = $Name }
         if ($Slug) { $Params.slug = $Slug }
         if ($Search) { $Params.search = $Search }
-        if ($script:Version -ge [version]'V2.51.0' -and $PSBoundParameters.ContainsKey('TrackingMode')) {
+        if ($script:Version -ge [version]'2.51.0' -and $PSBoundParameters.ContainsKey('TrackingMode')) {
             $Params.tracking_mode = $TrackingMode.ToLowerInvariant()
         }
         $updatedRange = Convert-ToHuduDateRange -Start $UpdatedAfter -End $UpdatedBefore
