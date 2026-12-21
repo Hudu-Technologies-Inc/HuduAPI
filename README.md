@@ -289,6 +289,34 @@ You can either user id or you can use title and company_name together
     New-HuduArticle -name "Test" -content "<p>Html content of article</p>" -folder_id 100 -company_id 20
 Name and Content are mandatory, folder_id and company_id are optional. Setting no company ID adds to the global KB
 
+## Websites and domains
+
+Website commands also have domain aliases. Both names call the same `/api/v1/websites` endpoints:
+
+| Website command | Domain alias |
+| --- | --- |
+| `Get-HuduWebsites` | `Get-HuduDomains` |
+| `New-HuduWebsite` | `New-HuduDomain` |
+| `Set-HuduWebsite` | `Set-HuduDomain` |
+| `Remove-HuduWebsite` | `Remove-HuduDomain` |
+| `Set-HuduWebsiteArchive` | `Set-HuduDomainArchive` |
+
+```powershell
+# Both names return websites and domains when TrackingMode is omitted.
+Get-HuduDomains
+Get-HuduWebsites -TrackingMode website
+Get-HuduDomains -TrackingMode domain
+
+New-HuduDomain -Name 'example.com' -CompanyId 1 -TrackingMode domain -ManualWhois $true -ManualDomainExpires '2027-12-21' -ManualRegistrar 'Example Registrar'
+Set-HuduDomain -Id 42 -DisableUptime $true -MuteExpirationAlerts $false
+Set-HuduDomainArchive -Id 42 -Archive $true
+Remove-HuduDomain -Id 42 -WhatIf
+```
+
+The aliases do not choose a tracking mode. `TrackingMode` accepts `website` or `domain` and is omitted from queries and write requests unless supplied. Create and update also support `DisableUptime`, `ManualSSL`, `SSLCertificate`, `ManualWhois`, `ManualDomainExpires` (`yyyy-MM-dd`), `ManualRegistrar`, `MuteDownAlerts`, `MuteExpirationAlerts`, and `Archived`. These new options are omitted unless supplied, and the boolean options send both explicit `$true` and `$false` values as JSON booleans.
+
+Updates send only supplied properties, without fetching or resending the current record. Existing parameter names, string boolean inputs, and positional arguments remain supported. See [Get-HuduWebsites](Docs/Get-HuduWebsites.md), [New-HuduWebsite](Docs/New-HuduWebsite.md), and [Set-HuduWebsite](Docs/Set-HuduWebsite.md) for parameter help.
+
 ## Password sharing links
 
 Use [New-HuduPasswordShare](Docs/New-HuduPasswordShare.md) to create a public sharing link with a required expiry in seconds. The returned object includes the full public URL.
