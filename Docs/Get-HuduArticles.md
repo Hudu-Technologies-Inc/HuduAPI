@@ -14,8 +14,8 @@ Get Knowledge Base Articles
 
 ```
 Get-HuduArticles [[-Id] <Int32>] [[-CompanyId] <Int32>] [[-Name] <String>] [[-Slug] <String>]
- [[-UpdatedAfter] <DateTime>] [[-UpdatedBefore] <DateTime>] [-ProgressAction <ActionPreference>]
- [<CommonParameters>]
+ [[-UpdatedAfter] <DateTime>] [[-UpdatedBefore] <DateTime>] [[-EnableSharing] <Boolean>]
+ [-ProgressAction <ActionPreference>] [<CommonParameters>]
 ```
 
 ## DESCRIPTION
@@ -27,6 +27,7 @@ Calls Hudu API to retrieve KB articles by Id or a list
 ```
 Get-HuduArticles -Name 'Article name'
 get-huduarticles -UpdatedAfter $(get-date).AddDays(-3)
+Get-HuduArticles -EnableSharing $true
 ```
 
 ## PARAMETERS
@@ -117,6 +118,27 @@ Aliases:
 Required: False
 Position: 6
 Default value: None
+Accept pipeline input: False
+Accept wildcard characters: False
+```
+
+### -EnableSharing
+Filter by share status.
+$true returns only publicly shared articles.
+Omit to return
+articles regardless of share status.
+$false is sent through to the API unchanged, but
+Hudu stores enable_sharing as null rather than false on articles that are not shared,
+so $false currently matches nothing.
+
+```yaml
+Type: Boolean
+Parameter Sets: (All)
+Aliases: enable_sharing
+
+Required: False
+Position: 7
+Default value: False
 Accept pipeline input: False
 Accept wildcard characters: False
 ```

@@ -24,9 +24,16 @@ function Get-HuduArticles {
     .PARAMETER UpdatedBefore
     Get articles Updated Before Y datetime
 
+    .PARAMETER EnableSharing
+    Filter by share status. $true returns only publicly shared articles. Omit to return
+    articles regardless of share status. $false is sent through to the API unchanged, but
+    Hudu stores enable_sharing as null rather than false on articles that are not shared,
+    so $false currently matches nothing.
+
     .EXAMPLE
     Get-HuduArticles -Name 'Article name'
     get-huduarticles -UpdatedAfter $(get-date).AddDays(-3)
+    Get-HuduArticles -EnableSharing $true
 
     #>
     [CmdletBinding()]
@@ -37,7 +44,9 @@ function Get-HuduArticles {
         [String]$Name = '',
         [String]$Slug,
         [datetime]$UpdatedAfter,
-        [datetime]$UpdatedBefore
+        [datetime]$UpdatedBefore,
+        [Alias('enable_sharing')]
+        [bool]$EnableSharing
     )
 
     if ($Id) {
@@ -48,6 +57,7 @@ function Get-HuduArticles {
         if ($CompanyId) { $Params.company_id = $CompanyId }
         if ($Name) { $Params.name = $Name }
         if ($Slug) { $Params.slug = $Slug }
+        if ($PSBoundParameters.ContainsKey('EnableSharing')) { $Params.enable_sharing = $EnableSharing.ToString().ToLower() }
         $updatedRange = Convert-ToHuduDateRange -Start $UpdatedAfter -End $UpdatedBefore
         if ($updatedRange -ne ',' -and -$null -ne $updatedRange) {
             $Params.updated_at = $updatedRange
