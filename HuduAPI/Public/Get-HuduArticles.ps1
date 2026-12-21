@@ -25,8 +25,8 @@ function Get-HuduArticles {
     Get articles Updated Before Y datetime
 
     .PARAMETER EnableSharing
-    Filter by share status (Hudu 2.1.5.17+). $true returns only publicly shared articles.
-    Omit to return articles regardless of share status. On instances below 2.1.5.17 the
+    Filter by share status (Hudu 2.45.1+). $true returns only publicly shared articles.
+    Omit to return articles regardless of share status. On instances below 2.45.1 the
     filter is skipped with a warning rather than sent. $false is passed through unchanged,
     but Hudu stores enable_sharing as null rather than false on articles that are not
     shared, so $false currently matches nothing.
@@ -59,12 +59,16 @@ function Get-HuduArticles {
         if ($Name) { $Params.name = $Name }
         if ($Slug) { $Params.slug = $Slug }
         if ($PSBoundParameters.ContainsKey('EnableSharing')) {
+            # Gated at the 2.45.1 release rather than the commit that first added the filter,
+            # so the supported floor matches the release this shipped under. Older builds that
+            # ignore enable_sharing would return every article, which is the wrong direction to
+            # fail for a sharing filter, so skip it and say so instead.
             # Resolved only when the filter is used, so the default path makes no extra call.
             [version]$script:Version = $script:Version ?? [version](((Get-HuduAppInfo).version) ?? '0.0.0')
-            if ($script:Version -ge [version]'2.1.5.17') {
+            if ($script:Version -ge [version]'2.45.1') {
                 $Params.enable_sharing = $EnableSharing.ToString().ToLower()
             } else {
-                Write-Warning "Get-HuduArticles: -EnableSharing requires Hudu 2.1.5.17 or above; this instance reports $script:Version. Filter ignored."
+                Write-Warning "Get-HuduArticles: -EnableSharing requires Hudu 2.45.1 or above; this instance reports $script:Version. Filter ignored."
             }
         }
         $updatedRange = Convert-ToHuduDateRange -Start $UpdatedAfter -End $UpdatedBefore
