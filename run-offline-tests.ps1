@@ -20,7 +20,8 @@ if (-not $CompatibilityOnly) {
     foreach ($name in @(
         'AssetLayout.NumberFields.Tests.ps1', 'FeatureAvailability.Tests.ps1',
         'Move-HuduCompany.Tests.ps1', 'PasswordShares.Tests.ps1',
-        'RackStorage.Payloads.Tests.ps1', 'RequestHandling.Tests.ps1'
+        'RackStorage.Payloads.Tests.ps1', 'RequestHandling.Tests.ps1',
+        'Websites.Payloads.Tests.ps1'
     )) {
         $containers += New-PesterContainer -Path (Join-Path $testRoot $name)
     }
