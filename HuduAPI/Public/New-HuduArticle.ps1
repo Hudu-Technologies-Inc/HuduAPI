@@ -68,18 +68,9 @@ function New-HuduArticle {
         $Article.article.add('company_id', $CompanyId)
     }
 
-    # ContainsKey rather than IsPresent so -EnableSharing:$false creates the article unshared
     # explicitly. Omitting the parameter leaves the field off the payload as before.
     if ($PSBoundParameters.ContainsKey('EnableSharing')) {
-        # Same 2.45.1 gate as the Get-HuduArticles filter, so a self-hoster on an older
-        # build gets a warning instead of a failed create. Resolved only when the parameter
-        # is used; in practice the connection cmdlets have already cached it.
-        [version]$script:Version = $script:Version ?? [version](((Get-HuduAppInfo).version) ?? '0.0.0')
-        if ($script:Version -ge [version]'2.45.1') {
             $Article.article.add('enable_sharing', $EnableSharing.IsPresent.ToString().ToLower())
-        } else {
-            Write-Warning "New-HuduArticle: -EnableSharing requires Hudu 2.45.1 or above; this instance reports $script:Version. Share status not set."
-        }
     }
 
     if ($Slug) {
