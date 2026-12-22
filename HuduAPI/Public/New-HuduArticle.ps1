@@ -13,9 +13,10 @@ function New-HuduArticle {
     Article HTML contents
 
     .PARAMETER EnableSharing
-    Create public URL for users to view without being authenticated. Use
+    Create public URL for users to view without being authenticated (Hudu 2.45.1+). Use
     -EnableSharing:$false to send the field explicitly unshared. Omit to leave it off
-    the payload and let Hudu apply its own default.
+    the payload and let Hudu apply its own default. On instances below 2.45.1 the share
+    status is left unset with a warning rather than sent.
 
     .PARAMETER FolderId
     Associate article with folder id
@@ -70,7 +71,15 @@ function New-HuduArticle {
     # ContainsKey rather than IsPresent so -EnableSharing:$false creates the article unshared
     # explicitly. Omitting the parameter leaves the field off the payload as before.
     if ($PSBoundParameters.ContainsKey('EnableSharing')) {
-        $Article.article.add('enable_sharing', $EnableSharing.IsPresent.ToString().ToLower())
+        # Same 2.45.1 gate as the Get-HuduArticles filter, so a self-hoster on an older
+        # build gets a warning instead of a failed create. Resolved only when the parameter
+        # is used; in practice the connection cmdlets have already cached it.
+        [version]$script:Version = $script:Version ?? [version](((Get-HuduAppInfo).version) ?? '0.0.0')
+        if ($script:Version -ge [version]'2.45.1') {
+            $Article.article.add('enable_sharing', $EnableSharing.IsPresent.ToString().ToLower())
+        } else {
+            Write-Warning "New-HuduArticle: -EnableSharing requires Hudu 2.45.1 or above; this instance reports $script:Version. Share status not set."
+        }
     }
 
     if ($Slug) {
