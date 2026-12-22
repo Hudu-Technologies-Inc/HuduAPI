@@ -13,9 +13,7 @@ function New-HuduArticle {
     Article HTML contents
 
     .PARAMETER EnableSharing
-    Create public URL for users to view without being authenticated (Hudu 2.45.1+). Use
     -EnableSharing:$false to send the field explicitly unshared. Omit to leave it off
-    the payload and let Hudu apply its own default. On instances below 2.45.1 the share
     status is left unset with a warning rather than sent.
 
     .PARAMETER FolderId
