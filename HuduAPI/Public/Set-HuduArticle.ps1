@@ -81,8 +81,6 @@ function Set-HuduArticle {
         $Article.article.company_id = $CompanyId
     }
 
-    [version]$script:Version = $script:Version ?? [version](((Get-HuduAppInfo).version) ?? '0.0.0')
-
     if ($PSBoundParameters.ContainsKey('EnableSharing')) {
         $Article.article.enable_sharing = $EnableSharing.IsPresent
     }
