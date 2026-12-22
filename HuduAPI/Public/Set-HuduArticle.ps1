@@ -13,10 +13,7 @@ function Set-HuduArticle {
     Article Content
 
     .PARAMETER EnableSharing
-    Set article to public and generate a URL (Hudu 2.45.1+). Use -EnableSharing:$false to
     turn sharing back off. Omit to leave the article's current share status unchanged.
-    On instances below 2.45.1 the enable_sharing field is omitted from the request
-    entirely, whatever its value, and passing the parameter warns.
 
     .PARAMETER FolderId
     Used to associate article with folder
