@@ -81,21 +81,10 @@ function Set-HuduArticle {
         $Article.article.company_id = $CompanyId
     }
 
-    # enable_sharing is gated on the instance version, whatever its value. Below 2.45.1 the
-    # field is dropped from the payload entirely, including the copy that came back from the
-    # fetch above, so an older instance never receives it.
     [version]$script:Version = $script:Version ?? [version](((Get-HuduAppInfo).version) ?? '0.0.0')
-    if ($script:Version -ge [version]'2.45.1') {
-        # ContainsKey rather than IsPresent so -EnableSharing:$false can turn sharing off.
-        # Omitting the parameter leaves whatever the fetched article already had.
-        if ($PSBoundParameters.ContainsKey('EnableSharing')) {
-            $Article.article.enable_sharing = $EnableSharing.IsPresent
-        }
-    } else {
-        if ($PSBoundParameters.ContainsKey('EnableSharing')) {
-            Write-Warning "Set-HuduArticle: -EnableSharing requires Hudu 2.45.1 or above; this instance reports $script:Version. Share status left unchanged."
-        }
-        $Article.article.PSObject.Properties.Remove('enable_sharing')
+
+    if ($PSBoundParameters.ContainsKey('EnableSharing')) {
+        $Article.article.enable_sharing = $EnableSharing.IsPresent
     }
 
     if ($Slug) {
